@@ -13,8 +13,8 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
           architecture: x64
@@ -33,7 +33,7 @@ jobs:
           .\dist\GModVRAMBuster.exe --version
           if ((Get-Item .\dist\GModVRAMBuster.exe).VersionInfo.ProductName -ne 'GMod VRAM Buster') { throw 'Missing version metadata' }
           if ((Get-Item .\dist\GModVRAMBuster.exe).Length -lt 1MB) { throw 'Artifact is unexpectedly small' }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: GModVRAMBuster-windows-x64
           path: |
