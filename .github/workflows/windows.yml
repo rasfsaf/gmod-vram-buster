@@ -33,7 +33,7 @@ jobs:
           .\dist\GModVRAMBuster.exe --version
           if ((Get-Item .\dist\GModVRAMBuster.exe).VersionInfo.ProductName -ne 'GMod VRAM Buster') { throw 'Missing version metadata' }
           if ((Get-Item .\dist\GModVRAMBuster.exe).Length -lt 1MB) { throw 'Artifact is unexpectedly small' }
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: GModVRAMBuster-windows-x64
           path: |
