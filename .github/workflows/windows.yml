@@ -1,0 +1,42 @@
+name: Windows x64
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-build:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+          cache: pip
+      - name: Unit tests
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = Join-Path $PWD 'src'
+          python -m unittest discover -s tests -v
+      - name: Build standalone setup
+        shell: pwsh
+        run: .\scripts\build.ps1
+      - name: Smoke test artifact
+        shell: pwsh
+        run: |
+          .\dist\GModVRAMBuster.exe --version
+          if ((Get-Item .\dist\GModVRAMBuster.exe).VersionInfo.ProductName -ne 'GMod VRAM Buster') { throw 'Missing version metadata' }
+          if ((Get-Item .\dist\GModVRAMBuster.exe).Length -lt 1MB) { throw 'Artifact is unexpectedly small' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GModVRAMBuster-windows-x64
+          path: |
+            dist/GModVRAMBuster.exe
+            dist/GModVRAMBuster.exe.sha256
+          if-no-files-found: error

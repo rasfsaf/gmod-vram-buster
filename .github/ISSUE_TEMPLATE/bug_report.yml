@@ -1,0 +1,74 @@
+name: Bug report
+description: Report a reproducible VRAM Buster failure or visual regression
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not upload copyrighted addon archives or textures. Sanitize local user paths in reports.
+  - type: input
+    id: version
+    attributes:
+      label: VRAM Buster version
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows version
+      options:
+        - Windows 10 x64
+        - Windows 11 x64
+        - Unsupported platform
+    validations:
+      required: true
+  - type: input
+    id: workshop
+    attributes:
+      label: Workshop/source ID
+      placeholder: workshop:2974028969
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      placeholder: Include the exact command and in-game model/material path when known.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: dropdown
+    id: restore
+    attributes:
+      label: Does restore remove the problem?
+      options:
+        - Yes
+        - No
+        - Not tested
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized status/log/report excerpts
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Safety checks
+      options:
+        - label: I did not attach third-party GMA/VTF files without permission.
+          required: true
+        - label: I removed private paths and usernames from reports.
+          required: true
+

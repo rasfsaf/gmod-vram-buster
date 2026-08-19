@@ -1,0 +1,24 @@
+name = "balanced-v1"
+
+[caps]
+diffuse = 1024
+important_diffuse = 2048
+normal = 1024
+mask = 512
+unknown = 1024
+min_source_dimension = 1024
+
+[conversion]
+preserve_no_mips = true
+
+[protection]
+first_person = true
+
+[policy]
+# Unknown textures may be lightmaps, lookup tables or shader inputs. They are
+# reported but never recompressed without reliable VMT/filename evidence.
+optimize_unknown = false
+
+[runtime]
+monitor_interval_seconds = 60
+stable_age_seconds = 45
