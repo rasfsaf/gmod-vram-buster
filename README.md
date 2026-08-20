@@ -1,58 +1,58 @@
 # GMod VRAM Buster
 
-Safe, automatic texture-memory optimization for Garry's Mod on Windows 10/11 x64.
+Безопасная автоматическая оптимизация видеопамяти Garry's Mod для Windows 10/11 x64.
 
-**Documentation:** [Русское руководство](docs/README_RU.md) · [CLI](docs/CLI_RU.md) · [Configuration](docs/CONFIGURATION_RU.md) · [Troubleshooting](docs/TROUBLESHOOTING_RU.md) · [FAQ](docs/FAQ_RU.md)
+**Документация:** [Полное руководство](docs/README_RU.md) · [CLI](docs/CLI_RU.md) · [Настройка](docs/CONFIGURATION_RU.md) · [Диагностика](docs/TROUBLESHOOTING_RU.md) · [FAQ](docs/FAQ_RU.md)
 
-VRAM Buster reads installed Workshop and server-cache GMA archives, classifies VTF files through their VMT references, downsizes only textures that exceed a conservative quality budget, and deploys reversible loose-file overrides. Steam content is never modified.
+VRAM Buster читает установленные GMA-архивы из Steam Workshop и серверного кэша, определяет назначение VTF-текстур по ссылкам из VMT и уменьшает только те файлы, которые превышают консервативный лимит качества. Результат подключается через обратимые loose-file overrides. Контент Steam не изменяется.
 
-The default profile targets 4 GB GPUs at 1080p. It is designed for VRAM exhaustion and texture-streaming stalls, not for CPU-bound NPC simulation.
+Стандартный профиль рассчитан прежде всего на видеокарты с 4 ГБ VRAM при разрешении 1080p. Программа борется с исчерпанием видеопамяти и фризами при подгрузке текстур, но не с нагрузкой NPC на процессор.
 
-## What it protects
+## Что защищено от обработки
 
-- first-person weapons, viewmodels, arms and hands;
-- HUD, GUI and spawn-menu textures;
-- animated, procedural, render-target and HDR textures;
-- unidentified shader inputs;
-- textures already within the safe size floor;
-- user-created loose files and conflicting addon paths.
+- оружие от первого лица, viewmodel, руки и кисти;
+- HUD, GUI и текстуры spawn menu;
+- анимированные, процедурные, render-target и HDR-текстуры;
+- неопознанные входы шейдеров;
+- текстуры, уже находящиеся в безопасном размерном лимите;
+- пользовательские loose-файлы и неоднозначные общие пути аддонов.
 
-World weapons and NPC/world models remain eligible. If a texture is shared between a first-person VMT and a world model, protection wins and the shared texture is skipped.
+Мировые модели оружия, NPC и другие world-модели могут быть оптимизированы. Если одна текстура одновременно используется VMT от первого лица и мировой моделью, приоритет получает защита и файл не изменяется.
 
-## Quality policy
+## Политика качества
 
-| Classified role | Maximum dimension |
+| Назначение текстуры | Максимальная сторона |
 | --- | ---: |
-| Character/face/hair diffuse | 2048 |
-| Other world diffuse | 1024 |
+| Diffuse персонажа, лица или волос | 2048 |
+| Остальные world diffuse | 1024 |
 | Normal map | 1024 |
-| Large exponent/specular mask | 512 |
-| Unknown | skipped |
+| Крупная exponent/specular mask | 512 |
+| Назначение не определено | не обрабатывается |
 
-Files below the applicable limit are copied zero times: they are not decoded, resized or recompressed.
+Файлы, не превышающие свой лимит, не декодируются, не масштабируются и не пережимаются.
 
-Every produced VTF is decoded again before deployment. VRAM Buster verifies the VTF version, format, flags, dimensions, frame/mipmap structure, alpha presence and alpha coverage. It also records sampled PSNR/SSIM diagnostics in `latest-run.json`. A failed check leaves the original Workshop texture active.
+Каждая созданная VTF повторно декодируется до установки. VRAM Buster проверяет версию и формат VTF, флаги, размеры, структуру кадров и mipmap, наличие альфа-канала и сохранность alpha coverage. Диагностика PSNR/SSIM записывается в `latest-run.json`. Если проверка не пройдена, активной остаётся оригинальная текстура Workshop.
 
-See [docs/QUALITY.md](docs/QUALITY.md) for the exact trade-offs and limitations.
+Точные компромиссы и ограничения описаны в [docs/QUALITY.md](docs/QUALITY.md).
 
-## Install
+## Установка
 
-Download `GModVRAMBuster.exe` and run it. With no command-line arguments it performs the complete customer flow automatically:
+Скачай `GModVRAMBuster.exe`, закрой Garry's Mod и запусти файл двойным кликом. Без аргументов программа автоматически выполняет полный пользовательский сценарий:
 
-1. finds Steam and Garry's Mod on registered libraries and common locations on every mounted drive;
-2. remembers the validated game location in `install.json`;
-3. downloads VTFEdit Reloaded/VTFCmd 2.1.10 and verifies the pinned archive SHA-256;
-4. installs itself and its embedded background monitor under `%LOCALAPPDATA%`;
-5. scans and optimizes eligible textures in the foreground while showing real progress;
-6. enables the monitor for the current Windows user only after the foreground pass succeeds.
+1. ищет Steam и Garry's Mod в зарегистрированных библиотеках и стандартных каталогах на всех подключённых дисках;
+2. запоминает проверенный путь к игре в `install.json`;
+3. скачивает VTFEdit Reloaded/VTFCmd 2.1.10 и проверяет закреплённый SHA-256 архива;
+4. устанавливает себя и встроенный фоновый monitor в `%LOCALAPPDATA%`;
+5. сканирует и оптимизирует подходящие текстуры, показывая реальный прогресс;
+6. включает monitor для текущего пользователя Windows только после успешного завершения основного прохода.
 
-No administrator rights and no Python installation are required. Close Garry's Mod before an optimization or restore pass.
+Права администратора и установленный Python не требуются.
 
-The same console window shows a branded header, the current operation, exact percentage and a green progress bar. This is terminal output from the single CLI executable, not a GUI or a separate launcher. Redirected output automatically drops ANSI colors and uses compact 10% milestones for clean logs.
+В одном консольном окне отображаются брендированная шапка, текущая операция, точный процент и зелёная шкала. Это единое CLI-приложение, а не отдельный GUI или лаунчер. После завершения окно остаётся открытым с сообщением `Нажмите любую клавишу, чтобы выйти...`. При перенаправлении вывода ANSI-цвета отключаются, а прогресс печатается компактными шагами по 10%.
 
-For an existing pre-1.0 installation, the legacy `%LOCALAPPDATA%\GModVRAMOptimizer` database is retained so deployed overrides remain reversible after the rename.
+Если использовалась версия до 1.0, программа продолжит работать с прежней папкой `%LOCALAPPDATA%\GModVRAMOptimizer`. Это сохраняет SQLite-базу ownership и возможность безопасного восстановления файлов.
 
-## CLI
+## Команды CLI
 
 ```text
 GModVRAMBuster.exe setup
@@ -66,23 +66,23 @@ GModVRAMBuster.exe uninstall-monitor
 GModVRAMBuster.exe --gmod-root "D:\SteamLibrary\steamapps\common\GarrysMod" scan
 ```
 
-Reports and logs are stored under `%LOCALAPPDATA%\GModVRAMBuster` (or the retained legacy directory after an upgrade):
+Отчёты и логи находятся в `%LOCALAPPDATA%\GModVRAMBuster` либо в сохранённой legacy-папке после обновления:
 
-- `reports/latest-scan.json` — classification and projected savings;
-- `reports/latest-run.json` — hashes, dimensions and decoded quality diagnostics;
-- `logs/gpu-telemetry.csv` — dedicated/shared GPU memory sampled while GMod runs;
-- `logs/cli.log` — rotating full foreground diagnostics, path conflicts and tracebacks;
-- `logs/monitor.log` — rotating automation log.
+- `reports/latest-scan.json` — классификация и прогноз экономии;
+- `reports/latest-run.json` — хеши, размеры и результаты проверки качества;
+- `logs/gpu-telemetry.csv` — использование dedicated/shared GPU memory во время работы GMod;
+- `logs/cli.log` — полная диагностика foreground-команд;
+- `logs/monitor.log` — журнал фоновой автоматики.
 
-`restore` disables automation and removes only files whose SHA-256 still matches the managed database. Modified or foreign loose files are left untouched.
+Команда `restore` отключает автоматику и удаляет только файлы, SHA-256 которых совпадает с записью в managed-базе. Изменённые пользователем и чужие loose-файлы остаются на месте.
 
-## What it does not do
+## Что программа не делает
 
-VRAM Buster does not merge meshes, batch Source draw calls, change NPC AI, remove corpses or alter physics. A scene can be CPU/draw-call bound even with free VRAM. NPC throttling would require a separate server-side Lua addon and would change gameplay behavior; it is intentionally outside version 1.0.
+VRAM Buster не объединяет меши, не сокращает draw calls Source Engine, не меняет AI NPC, не удаляет трупы и не вмешивается в физику. Даже при свободной VRAM сцена может упираться в процессор или количество вызовов отрисовки. Ограничение NPC потребовало бы отдельного серверного Lua-аддона и изменяло бы игровой процесс, поэтому намеренно не входит в версию 1.0.
 
-## Development
+## Разработка
 
-Requirements for contributors: Windows 10/11 x64, Python 3.13 and PowerShell.
+Для разработки нужны Windows 10/11 x64, Python 3.13 и PowerShell.
 
 ```powershell
 $env:PYTHONPATH = Join-Path $PWD 'src'
@@ -90,24 +90,24 @@ python -m unittest discover -s tests -v
 .\scripts\build.ps1
 ```
 
-The build produces one distributable EXE plus its SHA-256 file. GitHub Actions repeats the unit tests, build and artifact smoke test on `windows-2022`.
+Сборка создаёт один распространяемый EXE и файл с его SHA-256. GitHub Actions повторяет тесты, сборку и smoke-test артефакта на `windows-2022`.
 
-Architecture and release details:
+Дополнительная документация:
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- [docs/ALGORITHM_RU.md](docs/ALGORITHM_RU.md)
-- [docs/QUALITY.md](docs/QUALITY.md)
-- [docs/REPORTS_RU.md](docs/REPORTS_RU.md)
-- [docs/DEVELOPMENT_RU.md](docs/DEVELOPMENT_RU.md)
-- [docs/SECURITY_MODEL_RU.md](docs/SECURITY_MODEL_RU.md)
-- [docs/RELEASING.md](docs/RELEASING.md)
-- [CONTRIBUTING.md](CONTRIBUTING.md)
-- [CHANGELOG.md](CHANGELOG.md)
-- [docs/ROADMAP_RU.md](docs/ROADMAP_RU.md)
-- [SECURITY.md](SECURITY.md)
+- [Архитектура](docs/ARCHITECTURE.md)
+- [Алгоритм](docs/ALGORITHM_RU.md)
+- [Контроль качества](docs/QUALITY.md)
+- [Отчёты и форматы данных](docs/REPORTS_RU.md)
+- [Разработка и тестирование](docs/DEVELOPMENT_RU.md)
+- [Модель безопасности](docs/SECURITY_MODEL_RU.md)
+- [Подготовка релиза](docs/RELEASING.md)
+- [Правила участия](CONTRIBUTING.md)
+- [История изменений](CHANGELOG.md)
+- [Roadmap](docs/ROADMAP_RU.md)
+- [Политика безопасности](SECURITY.md)
 
-## Workshop and third-party content
+## Workshop и сторонний контент
 
-Steam Workshop does not distribute arbitrary Windows executables as normal GMod addons. Publish VRAM Buster through GitHub Releases or another standard software channel.
+Steam Workshop не предназначен для распространения произвольных Windows EXE как обычных аддонов Garry's Mod. Публиковать VRAM Buster следует через GitHub Releases или другой стандартный канал распространения программ.
 
-Do not distribute optimized copies of third-party addon content. VRAM Buster creates local overrides from content already installed for that Steam user. VTFEdit Reloaded is downloaded separately under its own license; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Не распространяй оптимизированные копии контента сторонних аддонов. VRAM Buster создаёт локальные overrides из файлов, уже установленных у конкретного пользователя Steam. VTFEdit Reloaded скачивается отдельно и распространяется по собственной лицензии — подробности находятся в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
